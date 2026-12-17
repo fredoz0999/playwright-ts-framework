@@ -18,6 +18,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run tests
         run: npx playwright test
+        env:
+          # Mailosaur live tests run only when these secrets exist; otherwise they skip.
+          MAILOSAUR_API_KEY: ${{ secrets.MAILOSAUR_API_KEY }}
+          MAILOSAUR_SERVER_ID: ${{ secrets.MAILOSAUR_SERVER_ID }}
       - name: Publish test summary
         uses: ctrf-io/github-test-reporter@v1
         with:

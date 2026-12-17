@@ -126,3 +126,7 @@ Full table: [docs/from-selenium.md](docs/from-selenium.md).
 `.github/workflows/test.yml` runs on push and pull request: Node 20, package install, Chromium with OS dependencies, then the test runner.
 
 GitHub Actions sets `CI=true`, which **unsets** `channel` so tests use bundled Chromium — not `channel: chrome`.
+
+## Email & SMS (Mailosaur)
+
+A `mail` fixture for email/SMS flows: wait for a message, read links, codes and attachments, check BCC, unsubscribe, templates, spam and SPF/DKIM/DMARC. See [docs/mailosaur.md](docs/mailosaur.md).

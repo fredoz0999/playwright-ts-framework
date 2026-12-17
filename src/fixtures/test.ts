@@ -6,6 +6,8 @@ import { CheckoutInfoPage } from "../pages/checkout-info.page";
 import { CheckoutOverviewPage } from "../pages/checkout-overview.page";
 import { CheckoutCompletePage } from "../pages/checkout-complete.page";
 import { attachPageSnapshot, stepShotsEnabled, withStepScreenshots } from "./evidence";
+import { mailFixture } from "./mail";
+import type { MailosaurUtil } from "../support/mailosaur";
 
 /**
  * Project fixtures — the Playwright replacement for a Selenium BaseTest /
@@ -23,6 +25,8 @@ type Fixtures = {
   checkoutCompletePage: CheckoutCompletePage;
   /** Runs for every test: page snapshot on failure, step screenshots when STEP_SHOTS=1. */
   evidence: void;
+  /** Mailosaur email/SMS utils (see docs/mailosaur.md). Needs MAILOSAUR_API_KEY + MAILOSAUR_SERVER_ID. */
+  mail: MailosaurUtil;
 };
 
 const pages = new WeakMap<TestInfo, Page>();
@@ -54,6 +58,7 @@ export const test = base.extend<Fixtures>({
   checkoutCompletePage: async ({ page }, use) => {
     await use(new CheckoutCompletePage(page));
   },
+  mail: mailFixture,
 });
 
 if (stepShotsEnabled) withStepScreenshots(test, (info) => pages.get(info));
