@@ -17,13 +17,26 @@
 
 | Need | Tool |
 |------|------|
-| Runner, assertions, report, trace | `@playwright/test` (already installed) |
-| Structure of a component | `toMatchAriaSnapshot()` |
-| Visual baseline | `toHaveScreenshot()` |
+| Runner, assertions, report, trace | `@playwright/test` 1.66 or newer (see "Version requirement" below) |
+| Structure of a component | `expect(locator).toMatchAriaSnapshot()` |
+| Structure of a whole page (tier 1) | `expect(page).toMatchAriaSnapshot()` |
+| Visual baseline | `toHaveScreenshot('<name>.webp')`; WebP keeps committed baselines small |
+| Reviewing a visual failure | HTML report: expected / actual / diff, slider and "Blink" mode; trace viewer |
 | Environment-to-environment pixel diff | `pixelmatch` + `pngjs` (new dev dependencies) |
-| Structural diff between environments | Normalized component inventory (own code) |
+| Structural diff between environments | `page.ariaSnapshotJSON()` from each environment, compared as JSON, plus the component inventory |
+| Motion | `reducedMotion: 'reduce'` in `use`, plus `animations: 'disabled'` on screenshots |
+| Compact results for AI triage | JSON reporter with `onlyFailures: true` |
+| Agent browser access | `npx playwright cli` (bundled; writes snapshots to disk instead of into the chat) |
 | Accessibility (optional) | `@axe-core/playwright` |
-| Locator grounding | Playwright codegen / `ariaSnapshot()` of the live page, or Copilot's Playwright planner agent; `pagesnap-playwright` optional |
+| Locator grounding | `pagesnap-playwright` (manual session, or `--urls-file` batch for many pages); or Playwright codegen / `ariaSnapshot()` of the live page |
+
+### Version requirement
+
+Several items above need a newer Playwright than this repo had when the POC
+was planned: page-level `toMatchAriaSnapshot` (1.60), `ariaSnapshotJSON` and
+`reducedMotion` (1.63), WebP baselines (1.64), `onlyFailures` (1.65), Blink
+diff mode (1.66). Merge the "Upgrade to Playwright 1.66 and Node 22" pull
+request before building.
 
 ## 3. Layout
 
@@ -36,7 +49,7 @@ src/data/aem-components.ts       # rules per component type
 src/pages/aem-content.page.ts    # generic AEM content page object
 src/support/aem-stabilize.ts     # make a page deterministic before asserting
 src/support/aem-health.ts        # console errors, failed requests, images, links
-src/support/aem-structure.ts     # normalized component inventory
+src/support/aem-structure.ts     # component inventory + ariaSnapshotJSON tree
 src/support/aem-compare.ts       # pixel and structure diff between two envs
 src/fixtures/test.ts             # + aemContentPage, + aemHealth fixtures
 tests/aem/smoke.spec.ts          # Tier 0, all pages
@@ -85,7 +98,7 @@ Adding a new component type is one new rule, with no new spec.
 `aem-stabilize.ts` runs before any structural or visual assertion:
 
 - load with `?wcmmode=disabled`
-- disable CSS animations and transitions
+- rely on `reducedMotion: 'reduce'` from config; screenshots also pass `animations: 'disabled'`
 - wait for web fonts and scroll to trigger lazy-loaded images
 - dismiss the cookie banner
 - apply the page's `mask` selectors
@@ -95,7 +108,7 @@ Adding a new component type is one new rule, with no new spec.
 | Tier | Pages | Checks | Stored baseline | Cost per page |
 |------|-------|--------|-----------------|---------------|
 | 0 Smoke | All (500+) | HTTP status, console errors, failed requests, broken images, component inventory vs manifest | Text only (manifest) | Seconds |
-| 1 Deep | One per template (about 10–30) | Component rules, interactions, ARIA snapshots, page and component screenshots | PNG + ARIA text | Tens of seconds |
+| 1 Deep | One per template (about 10–30) | Component rules, interactions, ARIA snapshots, page and component screenshots | WebP + ARIA text | Tens of seconds |
 | 2 Env compare | All, or only changed pages | Live A vs B pixel and structure diff | None | Two page loads |
 
 Why this works at 500+ pages:

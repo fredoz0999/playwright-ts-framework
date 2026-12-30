@@ -69,7 +69,7 @@ the manifest.
 | VIS-01 | `@aem-visual` | Full page | Matches the baseline within tolerance, both viewports |
 | VIS-02 | `@aem-visual` | Component | Each component type matches its own baseline |
 | VIS-03 | `@aem-visual` | Masking | Dynamic regions do not cause a failure across three consecutive runs |
-| VIS-04 | `@aem-visual` | Investigation | A failure shows expected, actual and diff images plus a trace |
+| VIS-04 | `@aem-visual` | Investigation | A failure shows expected, actual and diff images (slider and Blink views) plus a trace |
 
 ### Environment comparison (AC3)
 
@@ -77,7 +77,7 @@ the manifest.
 |----|-----|-------|-----------|
 | ENV-01 | `@aem-env` | Both load | The page loads in both environments |
 | ENV-02 | `@aem-env` | Visual diff | Pixel difference is under tolerance; diff image attached otherwise |
-| ENV-03 | `@aem-env` | Structure diff | Component inventories are equal; differences listed otherwise |
+| ENV-03 | `@aem-env` | Structure diff | Component inventories and ARIA trees (`ariaSnapshotJSON`) are equal; differences listed otherwise |
 | ENV-04 | `@aem-env` | Same vs same | Comparing an environment with itself reports no difference (noise floor) |
 
 ### Detection (seeded defects)

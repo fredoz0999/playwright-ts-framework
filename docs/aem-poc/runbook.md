@@ -8,7 +8,7 @@ every page and is what the agent automates.
 | # | Do this | How | Done when |
 |---|---------|-----|-----------|
 | A1 | Confirm inputs | POC page URL in both environments, how each authenticates, whether CI can reach them | You can open both URLs from the machine that runs tests |
-| A2 | Set environment | `BASE_URL`, `COMPARE_URL`; `npm i -D pixelmatch pngjs @types/pngjs` | `npm run typecheck` passes |
+| A2 | Set environment | Playwright 1.66+, Node 22; `BASE_URL`, `COMPARE_URL`; `npm i -D pixelmatch pngjs @types/pngjs` | `npx playwright --version` shows 1.66 or newer and `npm run typecheck` passes |
 | A3 | Capture the POC page | PageSnap session into `snapshots/` (preferred), or `npx playwright codegen <url>` / ARIA snapshot into `snapshots/aem/` | A capture file for the page exists |
 | A4 | Manifest and component rules | Copilot guide step 1 | One page row, one rule per component type |
 | A5 | Page object, stabilize, fixtures | Copilot guide step 2 | Typecheck passes |
@@ -34,7 +34,7 @@ After Phase A, adding a page is data only.
 In Copilot Chat (agent mode), run the prompt `/aem-onboard-page` and give it a
 URL, a relative path, or an existing page id. The `aem-regression` agent then:
 
-1. opens the page (or reads its PageSnap session if one exists)
+1. opens the page with the Playwright CLI (or reads its PageSnap session if one exists)
 2. counts the components and reads the template
 3. adds the page to `src/data/aem-pages.ts`
 4. adds a rule for any component type it has not seen before
@@ -68,3 +68,8 @@ PageSnap is optional but improves three things:
 Use it for tier 1 pages (one per template), where component rules and
 interactions are defined. It adds nothing for tier 0 pages, which only need
 component counts.
+
+To capture all tier 1 pages in one go, put their URLs in a file and run
+`npm run capture -- --urls-file=urls.txt` in the PageSnap repo. Batch mode
+captures each page as loaded; states behind a click (open accordion, second
+tab) still need a manual session.

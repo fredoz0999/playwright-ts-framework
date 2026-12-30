@@ -18,7 +18,9 @@ Copilot picks up the rules in `.github/copilot-instructions.md`,
    - **Copilot agent mode:** run the `playwright-test-planner` agent in
      `.github/agents/` against the URL; it opens the live page and reads its
      structure itself.
-   - **PageSnap**, if installed: put the session folder in `snapshots/`.
+   - **PageSnap**, if installed: put the session folder in `snapshots/`. For
+     several pages at once, `npm run capture -- --urls-file=urls.txt` in the
+     PageSnap repo captures them unattended.
 2. Set the environment:
 
    ```
@@ -27,6 +29,8 @@ Copilot picks up the rules in `.github/copilot-instructions.md`,
    ```
 
 3. Install the two diff libraries: `npm i -D pixelmatch pngjs @types/pngjs`.
+4. Be on Playwright 1.66 or newer (`npx playwright --version`). The steps below
+   use APIs added between 1.60 and 1.66.
 
 ## Fastest start: visual check with no locators
 
@@ -36,7 +40,7 @@ first while the rest is built.
 > Create `tests/aem/visual.spec.ts`, tag `@aem-visual`. For each page in
 > `src/data/aem-pages.ts`: go to the path, disable animations, scroll to the
 > bottom and back to load lazy images, then
-> `await expect(page).toHaveScreenshot({ fullPage: true })`. Skip outside CI.
+> `await expect(page).toHaveScreenshot(`${id}.webp`, { fullPage: true })`. Skip outside CI.
 
 The first run writes the baseline; every later run fails with expected, actual
 and diff images when the page looks different. This alone covers AC2, and
@@ -61,7 +65,8 @@ Review: component counts match what you see on the page.
 > Create `src/pages/aem-content.page.ts`: a generic AEM content page with
 > `goto(path)` (adds `wcmmode=disabled`) and `component(rule)` returning the
 > locator for that component type. Create `src/support/aem-stabilize.ts` per
-> design section 3. Register `aemContentPage` in `src/fixtures/test.ts`. No
+> design section 3. Set `reducedMotion: 'reduce'` in `playwright.config.ts`
+> `use` instead of injecting CSS. Register `aemContentPage` in `src/fixtures/test.ts`. No
 > assertions in the page object.
 
 ### Step 3: health collector
@@ -91,14 +96,17 @@ Review: read the generated ARIA snapshots. They are the structural baseline.
 ### Step 6: visual spec (VIS-01 to 04)
 
 > Create `tests/aem/visual.spec.ts`, tag `@aem-visual`, tier 1 pages, desktop
-> and mobile viewports. Stabilize, then `toHaveScreenshot` for the full page
-> with the page's masks, and one per component type. Skip when not running in
+> and mobile viewports. Stabilize, then `toHaveScreenshot` with a `.webp`
+> name for the full page with the page's masks, and one per component type.
+> Add `expect(page).toMatchAriaSnapshot()` as the page's structure baseline. Skip when not running in
 > CI. Do not generate baselines locally.
 
 ### Step 7: CI workflow and baselines
 
 > Create `.github/workflows/aem-regression.yml` modeled on `test.yml`, running
-> in the Playwright Docker image that matches the version in `package.json`.
+> in the Playwright Docker image that matches the version in `package.json`,
+> on Node 22. Add the JSON reporter with `onlyFailures: true` writing
+> `test-results/failures.json` for triage.
 > Inputs: `base_url`, `compare_url`, `grep`, `update_snapshots`. Upload the
 > HTML report as an artifact. When `update_snapshots` is true, commit the new
 > baselines to the branch.
@@ -108,9 +116,10 @@ confirm a clean pass.
 
 ### Step 8: environment comparison (ENV-01 to 04)
 
-> Create `src/support/aem-structure.ts` (normalized component inventory: type,
-> count, order, heading text) and `src/support/aem-compare.ts` (pixelmatch
-> diff of two PNG buffers returning the diff ratio and a diff image). Create
+> Create `src/support/aem-structure.ts` (component inventory by type and
+> count, plus `page.ariaSnapshotJSON()` with host-specific URLs removed) and
+> `src/support/aem-compare.ts` (pixelmatch diff of two PNG buffers from
+> `page.screenshot()` returning the diff ratio and a diff image). Create
 > `tests/aem/env-compare.spec.ts`, tag `@aem-env`: open the page on `BASE_URL`
 > and on `COMPARE_URL` in two contexts with the same viewport, stabilize both,
 > then assert the structure is equal and the pixel diff is under tolerance.
@@ -158,5 +167,10 @@ COMPARE_URL=https://<environment-b> npx playwright test --grep @aem-env
 - One step per request; do not ask for the whole POC at once.
 - Name the exact files to read. Do not attach whole session folders.
 - Let Copilot run typecheck and the single affected spec, not the full suite.
+- When a run fails, give Copilot `test-results/failures.json` (failures only),
+  not the full report.
+- The `aem-regression` agent drives the browser with `npx playwright cli`,
+  which saves page snapshots to `.playwright-cli/` on disk and returns a short
+  summary, so page trees do not fill the chat.
 - Steps 1, 4 and 10 are the most mechanical and are good candidates for a
   cheaper model.
