@@ -1,6 +1,6 @@
 # Repo rules for AI assistants
 
-Playwright + TypeScript UI tests. Node 20+, ESM. Keep this file short: it is sent with every request.
+Playwright + TypeScript UI tests. Node 22+, ESM. Keep this file short: it is sent with every request.
 
 - Specs live in `tests/*.spec.ts` and import `{ test, expect }` from `src/fixtures/test`, never from `@playwright/test`.
 - Page objects live in `src/pages/<name>.page.ts`. Register each new one as a fixture in `src/fixtures/test.ts`.

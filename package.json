@@ -5,7 +5,7 @@
   "description": "Playwright + TypeScript UI test framework. Tests live and run here. Capture YAML session packs with pagesnap-playwright, drop them in snapshots/, then generate specs and page objects.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "test": "playwright test",
@@ -15,8 +15,8 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@playwright/test": "^1.55.0",
-    "@types/node": "^20.17.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
     "mailosaur": "^11.2.0",
     "playwright-ctrf-json-reporter": "^0.2.0",
     "typescript": "^5.6.3"
