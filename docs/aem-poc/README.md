@@ -7,12 +7,16 @@ specs.
 
 | Document | What it answers |
 |----------|-----------------|
+| [runbook.md](runbook.md) | Start here: what to do first, then next; how the agent takes a URL |
 | [design.md](design.md) | Architecture, folder layout, how it scales to 500+ pages |
 | [test-plan.md](test-plan.md) | Scope, test cases, seeded defects, entry/exit criteria, findings outline |
 | [copilot-implementation.md](copilot-implementation.md) | Step-by-step build order with one Copilot prompt per step |
 
 Copilot rules for this work are in
 [`.github/instructions/aem.instructions.md`](../../.github/instructions/aem.instructions.md).
+The page-onboarding agent is
+[`.github/agents/aem-regression.agent.md`](../../.github/agents/aem-regression.agent.md),
+started with the `/aem-onboard-page` prompt.
 
 ## Requirement coverage
 
