@@ -23,7 +23,7 @@
 | Environment-to-environment pixel diff | `pixelmatch` + `pngjs` (new dev dependencies) |
 | Structural diff between environments | Normalized component inventory (own code) |
 | Accessibility (optional) | `@axe-core/playwright` |
-| Locator grounding | `pagesnap-playwright` session in `snapshots/` |
+| Locator grounding | Playwright codegen / `ariaSnapshot()` of the live page, or Copilot's Playwright planner agent; `pagesnap-playwright` optional |
 
 ## 3. Layout
 
@@ -71,7 +71,7 @@ page of each template as tier 1.
 ```ts
 export type ComponentRule = {
   type: string;          // "teaser", "accordion", "image", ...
-  root: string;          // root selector, taken from the PageSnap YAML
+  root: string;          // root selector, taken from the page capture
   required: string[];    // child parts that must have content
   interaction?: "expand" | "tabs" | "carousel";
 };
@@ -154,5 +154,5 @@ The result covers every template and every component type at least once.
 | Dynamic regions | Dates, carousels, personalization, ads | Mask or freeze in stabilization |
 | Lazy loading | Images below the fold are not loaded | Scroll in stabilization |
 | Rendering | Fonts and anti-aliasing differ across OS | CI-only visual runs in one Docker image |
-| Locators | AEM pages have no `data-test` attribute | Roles first, then component root classes confirmed in PageSnap |
+| Locators | AEM pages have no `data-test` attribute | Roles first, then component root classes confirmed on the live page |
 | Author tier | Editor UI is not covered | Out of scope |

@@ -7,7 +7,7 @@ Design and test cases: `docs/aem-poc/design.md`, `docs/aem-poc/test-plan.md`. Re
 
 - Pages are data. Never hard-code a URL or page name in a spec; loop over `src/data/aem-pages.ts`.
 - Component checks are data. Add a rule to `src/data/aem-components.ts` instead of writing a per-page test.
-- AEM pages have no `data-test`. Use roles first; for a component root use its `cmp-*` class only if it appears in the PageSnap YAML. Otherwise add `// TODO-LOCATOR: verify`.
+- AEM pages have no `data-test`. Use roles first; for a component root use its `cmp-*` class. Ground every locator in a capture of the live page: an ARIA snapshot in `snapshots/aem/`, codegen output, or a PageSnap session. PageSnap is not required here. If you cannot ground a locator, add `// TODO-LOCATOR: verify`.
 - Call the stabilize helper before any `toMatchAriaSnapshot` or `toHaveScreenshot`.
 - Put the test case ID from the test plan (`REG-04`, `VIS-01`, ...) in the test title and tag every test: `@aem-smoke`, `@aem-deep`, `@aem-visual`, `@aem-env` or `@aem-detect`.
 - `@aem-visual` tests skip outside CI. Never create or update screenshot baselines locally.

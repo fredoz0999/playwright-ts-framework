@@ -23,7 +23,7 @@ Out of scope:
 
 | Stage | Activity | Output |
 |-------|----------|--------|
-| 1 | Capture the page with PageSnap | Session folder in `snapshots/` |
+| 1 | Capture the page structure (codegen, ARIA snapshot or PageSnap) | Capture in `snapshots/` |
 | 2 | Write the manifest row and component rules | `src/data/aem-*.ts` |
 | 3 | Build smoke and component tests | AC1 |
 | 4 | Create baselines and visual tests | AC2 |
@@ -33,7 +33,7 @@ Out of scope:
 
 ## 4. How test cases are derived
 
-1. **From the page.** List every component on the page (PageSnap YAML or
+1. **From the page.** List every component on the page (ARIA snapshot, PageSnap YAML or
    `.model.json`). Each component type gets the same four questions: is it
    there, does it have its required content, does its interaction work, does it
    look the same.

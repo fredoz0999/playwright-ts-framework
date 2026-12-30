@@ -10,8 +10,15 @@ Copilot picks up the rules in `.github/copilot-instructions.md`,
 
 ## Before starting
 
-1. Capture the POC page with `pagesnap-playwright` and put the session folder in
-   `snapshots/`. Every locator must come from this capture.
+1. Ground the locators. PageSnap is optional; use whichever is available:
+   - **No tooling:** `npx playwright codegen <page-url>` and use "Assert
+     snapshot" to copy the page's ARIA tree, or save
+     `await page.locator("body").ariaSnapshot()` to
+     `snapshots/aem/<page-id>.aria.yml`.
+   - **Copilot agent mode:** run the `playwright-test-planner` agent in
+     `.github/agents/` against the URL; it opens the live page and reads its
+     structure itself.
+   - **PageSnap**, if installed: put the session folder in `snapshots/`.
 2. Set the environment:
 
    ```
@@ -21,15 +28,31 @@ Copilot picks up the rules in `.github/copilot-instructions.md`,
 
 3. Install the two diff libraries: `npm i -D pixelmatch pngjs @types/pngjs`.
 
+## Fastest start: visual check with no locators
+
+Screenshot comparison needs no locators and no capture step, so it can run
+first while the rest is built.
+
+> Create `tests/aem/visual.spec.ts`, tag `@aem-visual`. For each page in
+> `src/data/aem-pages.ts`: go to the path, disable animations, scroll to the
+> bottom and back to load lazy images, then
+> `await expect(page).toHaveScreenshot({ fullPage: true })`. Skip outside CI.
+
+The first run writes the baseline; every later run fails with expected, actual
+and diff images when the page looks different. This alone covers AC2, and
+with a second URL most of AC3. It does not tell you *which* component broke or
+catch non-visual breaks (script errors, dead links), which is what the steps
+below add.
+
 ## Steps
 
 ### Step 1: manifest and component rules
 
-> Read `docs/aem-poc/design.md` section 3 and the PageSnap session
-> `snapshots/<session>`. Create `src/data/aem-pages.ts` with the `AemPage` type
+> Read `docs/aem-poc/design.md` section 3 and the page capture from
+> "Before starting" (ARIA snapshot file or PageSnap session). Create `src/data/aem-pages.ts` with the `AemPage` type
 > and one entry for the captured page, and `src/data/aem-components.ts` with
 > the `ComponentRule` type and one rule per component type found in the
-> snapshot. Take every selector from the snapshot YAML. Do not create specs yet.
+> snapshot. Take every selector from that capture. Do not create specs yet.
 
 Review: component counts match what you see on the page.
 
