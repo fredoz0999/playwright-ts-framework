@@ -8,7 +8,7 @@ Written for SDETs coming from **Selenium Java**. Short mapping: [docs/from-selen
 
 ## Setup (local Chrome, no browser download)
 
-Node 20+.
+Node 22+.
 
 1. Clone this repo and change into `playwright-ts-framework`.
 2. Install with env `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` so postinstall does not fetch browsers.
@@ -123,7 +123,7 @@ Full table: [docs/from-selenium.md](docs/from-selenium.md).
 
 ## CI
 
-`.github/workflows/test.yml` runs on push and pull request: Node 20, package install, Chromium with OS dependencies, then the test runner.
+`.github/workflows/test.yml` runs on push and pull request: Node 22, package install, Chromium with OS dependencies, then the test runner.
 
 GitHub Actions sets `CI=true`, which **unsets** `channel` so tests use bundled Chromium — not `channel: chrome`.
 
