@@ -6,3 +6,4 @@ auth.json
 cookies.json
 storageState.json
 ctrf/
+.playwright-cli/
