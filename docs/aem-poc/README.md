@@ -5,6 +5,11 @@ regression testing. It starts with one small page and is designed so the same
 code runs against 500+ pages by adding rows to a manifest, not by writing more
 specs.
 
+> **Doing the feasibility spike?** Start with
+> [../aem-poc-spike.md](../aem-poc-spike.md): a smaller, self-contained design and
+> Copilot brief that works in any repo. The documents below describe the larger
+> build for this repo, for use if Playwright is adopted.
+
 | Document | What it answers |
 |----------|-----------------|
 | [runbook.md](runbook.md) | Start here: what to do first, then next; how the agent takes a URL |
